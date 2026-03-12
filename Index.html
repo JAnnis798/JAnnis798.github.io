@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raumschiff MATHE-1 – Mission zum Sternentor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --space-dark: #070b1a;
+  --space-mid:  #0d1533;
+  --star-blue:  #1a3a7a;
+  --neon-blue:  #4fc3f7;
+  --neon-green: #69f0ae;
+  --neon-yellow:#ffd740;
+  --neon-pink:  #ff6eb4;
+  --neon-orange:#ffab40;
+  --white:      #e8f4fd;
+  --panel:      rgba(15,30,70,0.85);
+  --panel-border: rgba(79,195,247,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--space-dark);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── STARFIELD ── */
+.stars-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(1px 1px at 10% 15%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 60%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(2px 2px at 40% 30%, rgba(79,195,247,.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 80%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(2px 2px at 80% 55%, rgba(105,240,174,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 10%, white 0%, transparent 100%),
+    radial-gradient(2px 2px at 60% 50%, rgba(255,215,64,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 75%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 5%  45%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 48% 92%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 92% 8%,  rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 38%, white 0%, transparent 100%);
+}
+.stars-layer::after {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 30% 40%, rgba(26,58,122,0.4) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 70%, rgba(105,240,174,0.07) 0%, transparent 50%);
+}
+
+/* ── FLOATING PLANETS ── */
+.planet {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+  animation: float 8s ease-in-out infinite;
+}
+.planet-1 {
+  width: 80px; height: 80px; top: 8%; right: 5%;
+  background: radial-gradient(circle at 35% 35%, #ff8a65, #bf360c);
+  box-shadow: 0 0 30px rgba(255,138,101,0.3);
+  animation-delay: 0s;
+}
+.planet-2 {
+  width: 50px; height: 50px; bottom: 20%; left: 3%;
+  background: radial-gradient(circle at 35% 35%, #80deea, #006064);
+  box-shadow: 0 0 20px rgba(128,222,234,0.3);
+  animation-delay: -3s;
+}
+.planet-3 {
+  width: 30px; height: 30px; top: 50%; right: 8%;
+  background: radial-gradient(circle at 35% 35%, #ce93d8, #6a1b9a);
+  box-shadow: 0 0 15px rgba(206,147,216,0.3);
+  animation-delay: -5s;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+/* ── LAYOUT ── */
+#app {
+  position: relative; z-index: 1;
+  max-width: 820px; margin: 0 auto;
+  padding: 15px 15px 40px;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align: center; padding: 25px 10px 15px;
+}
+.mission-tag {
+  display: inline-block;
+  background: rgba(79,195,247,0.15);
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+  font-family: 'Orbitron', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  padding: 4px 16px; margin-bottom: 12px;
+  text-transform: uppercase;
+}
+h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(22px, 4.5vw, 40px);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.15; margin-bottom: 6px;
+  filter: drop-shadow(0 0 20px rgba(79,195,247,0.4));
+}
+.tagline {
+  color: rgba(232,244,253,0.6); font-size: 13px; letter-spacing: 1px;
+}
+
+/* ── MISSION PANEL ── */
+.mission-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin: 14px 0;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(79,195,247,0.1);
+}
+
+/* ── PROGRESS ── */
+.progress-header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+}
+.score-box {
+  font-family: 'Orbitron', monospace;
+  font-size: 13px; color: var(--neon-yellow);
+  background: rgba(255,215,64,0.1);
+  border: 1px solid rgba(255,215,64,0.3);
+  padding: 6px 14px; border-radius: 8px;
+}
+.score-box span { font-size: 20px; font-weight: 700; }
+.energy-bar-wrap { flex: 1; min-width: 200px; }
+.energy-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; letter-spacing: 1px; }
+.energy-bar {
+  height: 10px; background: rgba(255,255,255,0.1);
+  border-radius: 10px; overflow: hidden;
+}
+.energy-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 10px rgba(105,240,174,0.5);
+}
+
+/* Chapter nav dots */
+.chapter-nav {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.cdot {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+  border: 2px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05);
+  cursor: not-allowed; transition: all 0.3s; position: relative;
+}
+.cdot.unlocked {
+  border-color: var(--neon-blue); color: var(--neon-blue);
+  background: rgba(79,195,247,0.1); cursor: pointer;
+}
+.cdot.unlocked:hover { transform: scale(1.1); background: rgba(79,195,247,0.2); }
+.cdot.done {
+  border-color: var(--neon-green); color: var(--space-dark);
+  background: var(--neon-green); cursor: pointer;
+  box-shadow: 0 0 12px rgba(105,240,174,0.4);
+}
+.cdot.active {
+  border-color: var(--neon-yellow); color: var(--space-dark);
+  background: var(--neon-yellow);
+  transform: scale(1.2);
+  box-shadow: 0 0 16px rgba(255,215,64,0.5);
+}
+.cdot-label { font-size: 9px; color: rgba(255,255,255,0.4); margin-left: 2px; }
+
+/* ── STORY CARD ── */
+.story-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px; padding: 24px;
+  margin: 14px 0;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+  position: relative; overflow: hidden;
+  animation: slideIn 0.4s ease-out;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.story-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-yellow));
+}
+.chapter-badge {
+  font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 2px;
+  color: var(--neon-blue); margin-bottom: 12px; text-transform: uppercase;
+}
+.story-icon-big {
+  font-size: 50px; margin: 0 0 12px;
+  display: block; text-align: center;
+  animation: pulse-icon 2s ease-in-out infinite;
+}
+@keyframes pulse-icon {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.story-text {
+  font-size: 16px; line-height: 1.8;
+  color: var(--white);
+}
+.story-text strong { color: var(--neon-yellow); }
+.story-text em { color: var(--neon-blue); font-style: normal; font-weight: 700; }
+.speech-bubble {
+  background: rgba(79,195,247,0.1);
+  border-left: 3px solid var(--neon-blue);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px; margin: 14px 0;
+  font-size: 15px; line-height: 1.7;
+  color: var(--neon-blue);
+}
+.speech-bubble .speaker { font-weight: 800; font-size: 12px; letter-spacing: 1px; margin-bottom: 4px; }
+
+/* ── TASK BLOCK ── */
+.task-block {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,215,64,0.25);
+  border-radius: 12px; padding: 20px;
+  margin: 14px 0;
+}
+.task-header {
+  font-family: 'Orbitron', monospace; font-size: 11px;
+  color: var(--neon-yellow); letter-spacing: 2px;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.task-text { font-size: 15px; line-height: 1.8; margin-bottom: 14px; }
+.task-text strong { color: var(--neon-yellow); font-size: 17px; }
+.task-formula {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(79,195,247,0.3);
+  border-radius: 10px; padding: 14px 20px;
+  font-family: 'Orbitron', monospace; font-size: 20px;
+  color: var(--neon-blue); text-align: center; margin: 12px 0;
+  letter-spacing: 2px;
+}
+
+/* ── STEP HELPER ── */
+.step-helper {
+  background: rgba(105,240,174,0.06);
+  border: 1px solid rgba(105,240,174,0.2);
+  border-radius: 10px; padding: 14px 18px;
+  margin: 12px 0; display: none;
+}
+.step-helper.show { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.step-helper-title {
+  font-size: 12px; color: var(--neon-green); letter-spacing: 1px;
+  font-weight: 800; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.step-list { list-style: none; }
+.step-list li {
+  padding: 5px 0; font-size: 14px; line-height: 1.6;
+  border-bottom: 1px solid rgba(105,240,174,0.1);
+  padding-left: 20px; position: relative;
+}
+.step-list li::before {
+  content: '→'; position: absolute; left: 0;
+  color: var(--neon-green);
+}
+.step-list li:last-child { border: none; }
+
+.hint-btn {
+  background: rgba(105,240,174,0.1);
+  border: 1px solid rgba(105,240,174,0.3);
+  color: var(--neon-green); font-family: 'Nunito', sans-serif;
+  font-size: 13px; font-weight: 700;
+  padding: 7px 16px; border-radius: 20px; cursor: pointer;
+  margin-bottom: 10px; transition: all 0.2s;
+}
+.hint-btn:hover { background: rgba(105,240,174,0.2); }
+
+/* ── ANSWER AREA ── */
+.answer-row {
+  display: flex; gap: 10px; align-items: center;
+  flex-wrap: wrap; margin-top: 16px;
+}
+.answer-input {
+  font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 700;
+  background: rgba(0,0,0,0.5); border: 2px solid rgba(79,195,247,0.4);
+  color: var(--neon-blue); border-radius: 10px;
+  padding: 10px 18px; width: 160px; text-align: center; outline: none;
+  transition: all 0.2s;
+}
+.answer-input:focus { border-color: var(--neon-blue); box-shadow: 0 0 12px rgba(79,195,247,0.3); }
+.answer-input.ok  { border-color: var(--neon-green); color: var(--neon-green); background: rgba(105,240,174,0.08); }
+.answer-input.err { border-color: var(--neon-pink); color: var(--neon-pink); animation: shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+.unit-label { font-size: 16px; color: rgba(255,255,255,0.6); font-weight: 700; }
+.check-btn {
+  font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  background: linear-gradient(135deg, var(--neon-blue), #1565c0);
+  color: white; border: none; padding: 12px 24px;
+  border-radius: 10px; cursor: pointer;
+  box-shadow: 0 4px 15px rgba(79,195,247,0.3);
+  transition: all 0.2s;
+}
+.check-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79,195,247,0.4); }
+.check-btn:active { transform: translateY(0); }
+
+/* ── FEEDBACK ── */
+.feedback-box {
+  border-radius: 10px; padding: 14px 18px;
+  margin-top: 14px; font-size: 15px; line-height: 1.7;
+  display: none; animation: fadeIn 0.3s;
+}
+.feedback-box.ok  { display:block; background: rgba(105,240,174,0.1); border: 1px solid var(--neon-green); color: var(--neon-green); }
+.feedback-box.err { display:block; background: rgba(255,110,180,0.08); border: 1px solid var(--neon-pink); color: var(--neon-pink); }
+
+/* ── CHOICE BUTTONS ── */
+.choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.choice-btn {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 12px; padding: 14px 16px;
+  color: var(--white); font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 700; text-align: left;
+  cursor: pointer; transition: all 0.2s;
+}
+.choice-btn:hover:not(:disabled) { background: rgba(79,195,247,0.1); border-color: var(--neon-blue); transform: translateY(-2px); }
+.choice-btn.c-ok  { background: rgba(105,240,174,0.15); border-color: var(--neon-green); color: var(--neon-green); }
+.choice-btn.c-err { background: rgba(255,110,180,0.1); border-color: var(--neon-pink); color: var(--neon-pink); }
+.choice-btn.reveal { background: rgba(105,240,174,0.08); border-color: var(--neon-green); }
+
+/* ── VISUAL AIDS ── */
+.visual-aid {
+  background: rgba(0,0,0,0.3); border-radius: 12px;
+  padding: 16px; margin: 12px 0; text-align: center;
+}
+.weight-scale { display: flex; justify-content: center; align-items: flex-end; gap: 30px; }
+.weight-side { text-align: center; }
+.weight-box {
+  display: inline-flex; flex-direction: column; align-items: center;
+  background: rgba(79,195,247,0.1); border: 2px solid var(--neon-blue);
+  border-radius: 8px; padding: 10px 20px; margin: 5px;
+  font-size: 18px; font-weight: 800; color: var(--neon-blue);
+}
+.weight-box small { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 400; }
+.scale-beam {
+  width: 120px; height: 4px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+  border-radius: 2px; margin: 10px auto 0;
+}
+
+/* shape visuals */
+.shape-grid { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+.shape-item { text-align: center; }
+.shape-item svg { display: block; margin: 0 auto 6px; }
+.shape-label { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+/* multiplication table helper */
+.mult-table {
+  display: inline-grid; grid-template-columns: repeat(4, 50px);
+  gap: 4px; margin: 10px auto;
+}
+.mult-cell {
+  background: rgba(79,195,247,0.08); border: 1px solid rgba(79,195,247,0.2);
+  border-radius: 6px; padding: 8px 4px; text-align: center;
+  font-size: 13px; font-weight: 700; font-family: 'Orbitron', monospace;
+}
+.mult-cell.header { background: rgba(79,195,247,0.2); color: var(--neon-blue); }
+
+/* ── NAV ── */
+.nav-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin-top: 20px; flex-wrap: wrap;
+}
+.nav-btn {
+  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  border-radius: 10px; padding: 12px 22px; cursor: pointer;
+  transition: all 0.2s; border: 2px solid;
+}
+.nav-btn.fwd {
+  background: linear-gradient(135deg, rgba(79,195,247,0.2), rgba(105,240,174,0.2));
+  border-color: var(--neon-blue); color: var(--neon-blue);
+}
+.nav-btn.fwd:not(:disabled):hover {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+  color: var(--space-dark); transform: translateY(-2px);
+}
+.nav-btn.back {
+  background: transparent; border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.4);
+}
+.nav-btn.back:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.7); }
+.nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+/* ── STARS REWARD ── */
+.stars-row { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+.star { font-size: 30px; opacity: 0.2; transition: all 0.4s; }
+.star.lit { opacity: 1; filter: drop-shadow(0 0 8px gold); animation: starPop 0.4s; }
+@keyframes starPop { 0%{transform:scale(0)} 70%{transform:scale(1.3)} 100%{transform:scale(1)} }
+
+/* ── INTRO BUTTON ── */
+.launch-btn {
+  display: block; margin: 20px auto 0;
+  font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 900;
+  letter-spacing: 3px; text-transform: uppercase;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+  color: var(--space-dark); border: none;
+  padding: 18px 50px; border-radius: 50px; cursor: pointer;
+  box-shadow: 0 0 30px rgba(79,195,247,0.4);
+  transition: all 0.2s;
+}
+.launch-btn:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(79,195,247,0.6); }
+
+/* ── COMPLETION ── */
+.completion {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(7,11,26,0.97);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 30px;
+}
+.completion.show { display: flex; animation: fadeIn 0.5s; }
+.rocket-anim { font-size: 80px; animation: rocketUp 1s ease-out forwards; }
+@keyframes rocketUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+.completion h2 {
+  font-family: 'Orbitron', monospace; font-size: clamp(26px,5vw,48px);
+  background: linear-gradient(135deg, var(--neon-yellow), var(--neon-orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin: 20px 0 10px;
+}
+.final-score-big {
+  font-family: 'Orbitron', monospace; font-size: 60px; color: var(--neon-yellow);
+  text-shadow: 0 0 30px rgba(255,215,64,0.5);
+}
+.completion p { font-size: 18px; color: rgba(255,255,255,0.8); max-width: 480px; line-height: 1.7; margin: 12px 0; }
+.restart-btn {
+  margin-top: 28px;
+  font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700;
+  letter-spacing: 2px; background: linear-gradient(135deg, var(--neon-yellow), var(--neon-orange));
+  color: var(--space-dark); border: none; padding: 16px 44px;
+  border-radius: 50px; cursor: pointer;
+  box-shadow: 0 0 25px rgba(255,215,64,0.4); transition: all 0.2s;
+}
+.restart-btn:hover { transform: scale(1.05); }
+
+/* ── TRIES INDICATOR ── */
+.tries { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 8px; }
+.try-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,110,180,0.5); margin: 0 2px; transition: all 0.3s; }
+.try-dot.used { background: var(--neon-pink); box-shadow: 0 0 6px rgba(255,110,180,0.6); }
+
+@media (max-width: 560px) {
+  .choices-grid { grid-template-columns: 1fr; }
+  .answer-row { flex-direction: column; align-items: stretch; }
+  .answer-input { width: 100%; }
+  .weight-scale { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+<div class="stars-layer"></div>
+<div class="planet planet-1"></div>
+<div class="planet planet-2"></div>
+<div class="planet planet-3"></div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="mission-tag">🚀 Mathe-Förderkurs · Klasse 4</div>
+    <h1>RAUMSCHIFF MATHE-1</h1>
+    <div class="tagline">Mission: Zum Sternentor – rette die Galaxie mit Mathe!</div>
+  </div>
+
+  <!-- MISSION PANEL -->
+  <div class="mission-panel">
+    <div class="progress-header">
+      <div class="score-box">⭐ Punkte: <span id="scoreDisp">0</span></div>
+      <div class="energy-bar-wrap">
+        <div class="energy-label">RAKETEN-ENERGIE</div>
+        <div class="energy-bar"><div class="energy-fill" id="energyBar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="chapter-nav" id="chapterNav"></div>
+  </div>
+
+  <!-- STORY CARD -->
+  <div class="story-card" id="storyCard"></div>
+
+  <!-- NAV -->
+  <div class="nav-row">
+    <button class="nav-btn back" onclick="prevCh()" id="prevBtn">◀ Zurück</button>
+    <button class="nav-btn fwd"  onclick="nextCh()" id="nextBtn" disabled>Weiter ▶</button>
+  </div>
+</div>
+
+<!-- COMPLETION -->
+<div class="completion" id="completion">
+  <div class="rocket-anim">🚀</div>
+  <h2>MISSION ERFÜLLT!</h2>
+  <p>Fantastische Arbeit, Astronaut! Du hast das Sternentor gerettet und alle Mathe-Herausforderungen gemeistert!</p>
+  <div class="final-score-big" id="finalScore">0</div>
+  <p>Punkte gesammelt ⭐</p>
+  <button class="restart-btn" onclick="restart()">🔄 Nochmal spielen</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let score = 0;
+let cur = 0;
+let unlocked = [0];
+let done = [];
+let tries = {};
+
+// ═══════════════════════════════════════════
+//  CHAPTERS
+// ═══════════════════════════════════════════
+const CHS = [
+
+// 0 – INTRO
+{
+  type:'intro', icon:'🚀',
+  title:'Mission Briefing',
+  story:`<span class="story-icon-big">🌌</span>
+<strong>Hallo, tapferer Astronaut!</strong><br><br>
+Das Raumschiff MATHE-1 braucht deine Hilfe! Das mächtige Sternentor am Rand der Galaxie ist kaputt – und nur wer die Mathe-Rätsel löst, kann es reparieren.<br><br>
+<div class="speech-bubble"><div class="speaker">🤖 COSMO (dein Roboter-Co-Pilot):</div>
+„Keine Sorge! Ich helfe dir bei jedem Schritt. Drück einfach auf den Hilfe-Knopf, wenn du nicht weiterkommst. Gemeinsam schaffen wir das!"
+</div>
+Für jede gelöste Aufgabe bekommst du <strong>Raketen-Energie ⚡</strong> und <strong>Sterne ⭐</strong>.<br>
+Bist du bereit zum Start?`,
+  question:null
+},
+
+// 1 – ADDITION/SUBTRAKTION (Wiederholung)
+{
+  type:'number',
+  icon:'🔢',
+  title:'Station 1 – Treibstoff-Kontrolle',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Wir müssen den Treibstoff prüfen! Beim Start hatten wir <strong>5.840 Liter</strong> Treibstoff. Auf dem Weg zum Mond haben wir <strong>2.370 Liter</strong> verbraucht. Wie viel haben wir noch?"
+</div>`,
+  taskText:`Der Treibstoff-Computer zeigt:<br><br>Treibstoff beim Start: <strong>5.840 Liter</strong><br>Verbrauch bisher: <strong>2.370 Liter</strong>`,
+  formula:`5.840 – 2.370 = ?`,
+  hints:[
+    `Rechne von rechts nach links: 0 – 0 = 0, 4 – 7 geht nicht → borge dir eine Stelle!`,
+    `5.840 – 2.000 = 3.840. Dann noch – 370: 3.840 – 300 = 3.540, dann – 70 = 3.470.`,
+    `Die Antwort ist 3.470.`
+  ],
+  answer:'3470',
+  unit:'Liter',
+  ok:`🎉 Super! Wir haben noch <strong>3.470 Liter</strong> – genug für die Reise! Cosmo dreht am Steuer und wir fliegen weiter!`,
+  points:15
+},
+
+// 2 – GEWICHTE Einheiten
+{
+  type:'choice',
+  icon:'⚖️',
+  title:'Station 2 – Gepäck-Schleuse',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Achtung! Die Gepäck-Schleuse piept. Wir müssen die Gewichte der Pakete prüfen. Kannst du mir helfen, die richtigen Einheiten zu erkennen?"
+</div>
+Im Raumschiff gibt es zwei wichtige Gewichts-Einheiten:<br>
+<strong>g</strong> = Gramm (für leichte Dinge 🍬)<br>
+<strong>kg</strong> = Kilogramm (für schwere Dinge 📦)<br><br>
+<em>Merke: 1 kg = 1.000 g</em>`,
+  taskText:`Ein Weltraum-Sandwich wiegt 250 ___.<br>Ein Raumanzug wiegt 12 ___.<br><br>Welche Antwort ist richtig?`,
+  choices:['250 kg und 12 g','250 g und 12 kg','250 g und 250 kg','12 g und 250 g'],
+  correct:1,
+  ok:`✅ Genau! Das Sandwich wiegt 250 <strong>g</strong> (Gramm) und der Raumanzug wiegt 12 <strong>kg</strong> (Kilogramm). Super erkannt!`,
+  err:`Schau nochmal: Ein Sandwich ist leicht → Gramm (g). Ein Raumanzug ist schwer → Kilogramm (kg).`,
+  points:15
+},
+
+// 3 – GEWICHTE umrechnen
+{
+  type:'number',
+  icon:'🏋️',
+  title:'Station 3 – Die Fracht umrechnen',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Wir müssen die Fracht-Listen vereinheitlichen. Alles soll in Gramm angegeben werden. Hilf mir bitte!"
+</div>`,
+  taskText:`Die Mondstein-Kiste wiegt <strong>4 kg</strong>.<br>Wie viel Gramm sind das?<br><br>
+<div class="visual-aid">
+  <div style="font-size:14px; color:rgba(255,255,255,0.5); margin-bottom:8px;">MERKE</div>
+  <div style="font-size:16px;">1 kg = <strong style="color:var(--neon-blue)">1.000 g</strong></div>
+  <div style="font-size:14px; margin-top:6px;">Also: 4 kg = 4 × 1.000 g = ?</div>
+</div>`,
+  formula:`4 kg = ? g`,
+  hints:[
+    `1 kg = 1.000 g. Also: wie viel ist 4 × 1.000?`,
+    `4 × 1.000 = 4.000`,
+    `Die Antwort ist 4.000 g.`
+  ],
+  answer:'4000',
+  unit:'g',
+  ok:`🌟 Toll! 4 kg = 4.000 g. Du hast die Fracht-Liste korrigiert! Cosmo gibt dir einen virtuellen High-Five! ✋`,
+  points:15
+},
+
+// 4 – LÄNGEN Einheiten
+{
+  type:'choice',
+  icon:'📏',
+  title:'Station 4 – Längen im Weltraum',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Jetzt müssen wir die Entfernungen im Raumschiff messen. Weißt du noch, welche Längen-Einheiten es gibt?"
+</div>
+<div class="visual-aid">
+  <div style="font-size:14px; margin-bottom:8px; color:rgba(255,255,255,0.6)">LÄNGEN – ÜBERSICHT</div>
+  <div style="font-size:15px; line-height:2;">
+  📌 <strong>mm</strong> = Millimeter (sehr klein, z.B. Stiftstärke)<br>
+  📌 <strong>cm</strong> = Zentimeter · 10 mm = 1 cm<br>
+  📌 <strong>m</strong> = Meter · 100 cm = 1 m<br>
+  📌 <strong>km</strong> = Kilometer · 1.000 m = 1 km
+  </div>
+</div>`,
+  taskText:`Das Raumschiff ist <strong>35 ___ lang</strong> und ein Astronauten-Stiefel ist <strong>28 ___ groß</strong>.<br><br>Was passt?`,
+  choices:['35 mm und 28 km','35 m und 28 cm','35 km und 28 mm','35 cm und 28 m'],
+  correct:1,
+  ok:`🚀 Perfekt! Ein Raumschiff ist 35 <strong>m</strong> lang und ein Stiefel ist 28 <strong>cm</strong> groß. Du kennst dich gut aus!`,
+  err:`Denk mal nach: Ein Raumschiff ist etwa so lang wie 3–4 Schulgebäude → Meter (m). Ein Schuh ist etwa so groß wie dein Lineal → Zentimeter (cm).`,
+  points:15
+},
+
+// 5 – LÄNGEN umrechnen
+{
+  type:'number',
+  icon:'🛸',
+  title:'Station 5 – Entfernung zum Asteroiden',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Der Radar zeigt: Der Asteroid ist <strong>3 km</strong> entfernt. Der Kapitän will die Entfernung aber in Metern wissen. Kannst du umrechnen?"
+</div>`,
+  taskText:`<strong>3 km</strong> sollen in Meter umgerechnet werden.<br><br>
+<div class="visual-aid">
+  <div style="font-size:14px; color:rgba(255,255,255,0.5); margin-bottom:8px;">MERKE</div>
+  <div style="font-size:16px;">1 km = <strong style="color:var(--neon-blue)">1.000 m</strong></div>
+  <div style="font-size:14px; margin-top:6px;">Also: 3 km = 3 × 1.000 m = ?</div>
+</div>`,
+  formula:`3 km = ? m`,
+  hints:[
+    `1 km = 1.000 m. Wie viel ist 3 × 1.000?`,
+    `3 × 1.000 = 3.000`,
+    `Die Antwort ist 3.000 m.`
+  ],
+  answer:'3000',
+  unit:'m',
+  ok:`🎯 Richtig! 3 km = 3.000 m. Der Kapitän nickt zufrieden. Kurs auf den Asteroiden!`,
+  points:15
+},
+
+// 6 – SCHRIFTLICHE MULTIPLIKATION (einfach, zweistellig × einstellig)
+{
+  type:'number',
+  icon:'✖️',
+  title:'Station 6 – Energie-Kristalle sammeln',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Wir sammeln Energie-Kristalle! In jeder Reihe gibt es <strong>124 Kristalle</strong> und wir fliegen durch <strong>3 Reihen</strong>. Wie viele Kristalle sammeln wir insgesamt?"
+</div>`,
+  taskText:`Wir brauchen die schriftliche Multiplikation:<br><br>
+<div class="visual-aid" style="font-family:'Orbitron',monospace; font-size:20px; line-height:2;">
+  <div style="text-align:right; color:var(--neon-blue);">
+    <div>1 2 4</div>
+    <div>×&nbsp;&nbsp;&nbsp;&nbsp;3</div>
+    <div style="border-top:2px solid rgba(79,195,247,0.4); padding-top:4px;">? ? ?</div>
+  </div>
+</div>
+<div class="visual-aid" style="font-size:13px; line-height:1.9; text-align:left;">
+  <strong style="color:var(--neon-green)">Schritt für Schritt:</strong><br>
+  Schritt 1: 3 × 4 = <strong>12</strong> → schreibe 2, merke 1<br>
+  Schritt 2: 3 × 2 = 6, plus 1 = <strong>7</strong><br>
+  Schritt 3: 3 × 1 = <strong>3</strong>
+</div>`,
+  formula:`124 × 3 = ?`,
+  hints:[
+    `Rechne jede Stelle einzeln: zuerst 3 × 4, dann 3 × 2 (plus Übertrag), dann 3 × 1.`,
+    `3 × 4 = 12 → Schreib 2, merke 1. Dann: 3 × 2 + 1 = 7. Dann: 3 × 1 = 3.`,
+    `Die Antwort ist 372.`
+  ],
+  answer:'372',
+  unit:'Kristalle',
+  ok:`💎 Wunderbar! 124 × 3 = 372 Kristalle! Das Raumschiff leuchtet hell auf. Du meisterst die schriftliche Multiplikation!`,
+  points:20
+},
+
+// 7 – SCHRIFTLICHE MULTIPLIKATION (zweistellig × zweistellig)
+{
+  type:'number',
+  icon:'🌟',
+  title:'Station 7 – Der Mega-Kristall-Vorrat',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Der Vorrat ist riesig! Es gibt <strong>34 Behälter</strong> und in jedem sind <strong>23 Kristalle</strong>. Das müssen wir genau berechnen!"
+</div>`,
+  taskText:`<div class="visual-aid" style="font-size:13px; line-height:2; text-align:left;">
+  <strong style="color:var(--neon-green)">So geht schriftliche Multiplikation mit 2 Stellen:</strong><br>
+  <span style="color:rgba(255,255,255,0.7)">34 × 23 =</span><br>
+  1. Schritt: <strong>34 × 3</strong> = 102<br>
+  2. Schritt: <strong>34 × 20</strong> = 680<br>
+  3. Schritt: <strong>102 + 680</strong> = ?
+</div>`,
+  formula:`34 × 23 = ?`,
+  hints:[
+    `Teile auf: 34 × 3 und 34 × 20. Addiere dann beide Ergebnisse.`,
+    `34 × 3 = 102. Und 34 × 20 = 680. Jetzt addieren: 102 + 680 = ?`,
+    `102 + 680 = 782. Die Antwort ist 782.`
+  ],
+  answer:'782',
+  unit:'Kristalle',
+  ok:`🌠 Hervorragend! 34 × 23 = 782 Kristalle! Du hast die schwierigere Multiplikation gemeistert – COSMO tanzt vor Freude! 🎉`,
+  points:25
+},
+
+// 8 – GEOMETRIE Formen
+{
+  type:'choice',
+  icon:'🔷',
+  title:'Station 8 – Die Planeten-Karten',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Die Planeten-Karten sind durcheinander geraten! Ich erkenne die Formen nicht mehr. Kannst du mir helfen, das Viereck mit 4 gleichen Seiten zu finden?"
+</div>
+<div class="shape-grid">
+  <div class="shape-item">
+    <svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#4fc3f7" stroke-width="3"/></svg>
+    <div class="shape-label">Kreis</div>
+  </div>
+  <div class="shape-item">
+    <svg width="70" height="70"><polygon points="35,5 65,65 5,65" fill="none" stroke="#69f0ae" stroke-width="3"/></svg>
+    <div class="shape-label">Dreieck</div>
+  </div>
+  <div class="shape-item">
+    <svg width="70" height="70"><rect x="10" y="10" width="50" height="50" fill="none" stroke="#ffd740" stroke-width="3"/></svg>
+    <div class="shape-label">Quadrat</div>
+  </div>
+  <div class="shape-item">
+    <svg width="70" height="70"><rect x="5" y="20" width="60" height="30" fill="none" stroke="#ff6eb4" stroke-width="3"/></svg>
+    <div class="shape-label">Rechteck</div>
+  </div>
+</div>`,
+  taskText:`Welche Form hat <strong>4 gleich lange Seiten</strong> und <strong>4 rechte Winkel</strong>?`,
+  choices:['🔵 Der Kreis','🔺 Das Dreieck','🟡 Das Quadrat','🟥 Das Rechteck'],
+  correct:2,
+  ok:`✅ Richtig! Das <strong>Quadrat</strong> hat 4 gleich lange Seiten und 4 rechte Winkel. Das Rechteck hat auch 4 rechte Winkel, aber die Seiten sind unterschiedlich lang!`,
+  err:`Schau dir die Bilder nochmal an: Das Quadrat ist das gelbe Viereck – alle 4 Seiten sind gleich lang!`,
+  points:15
+},
+
+// 9 – SCHRIFTLICHE MULT Sachaufgabe
+{
+  type:'number',
+  icon:'🛰️',
+  title:'Station 9 – Raumstation ausbauen',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„Die Raumstation braucht neue Solar-Paneele! Jedes Paneel ist <strong>145 cm lang</strong>. Wir brauchen <strong>6 Paneele</strong>. Wie lang sind alle Paneele zusammen?"
+</div>`,
+  taskText:`Nutze die schriftliche Multiplikation:<br><br>
+<div class="visual-aid" style="font-family:'Orbitron',monospace; line-height:2.2; font-size:18px;">
+  <div style="text-align:right; color:var(--neon-blue);">
+    <div>1 4 5</div>
+    <div>×&nbsp;&nbsp;&nbsp;&nbsp;6</div>
+    <div style="border-top:2px solid rgba(79,195,247,0.4); padding-top:4px; color:var(--neon-yellow);">? ? ?</div>
+  </div>
+</div>
+<div style="font-size:13px; margin-top:8px; color:rgba(255,255,255,0.6);">
+Schritt 1: 6 × 5 = 30 → schreibe 0, merke 3<br>
+Schritt 2: 6 × 4 = 24, plus 3 = 27 → schreibe 7, merke 2<br>
+Schritt 3: 6 × 1 = 6, plus 2 = 8
+</div>`,
+  formula:`145 × 6 = ? cm`,
+  hints:[
+    `Rechne Stelle für Stelle von rechts: 6×5, dann 6×4 (+ Übertrag), dann 6×1 (+ Übertrag).`,
+    `6×5=30 → 0 schreiben, 3 merken. 6×4=24+3=27 → 7 schreiben, 2 merken. 6×1=6+2=8.`,
+    `Die Antwort ist 870.`
+  ],
+  answer:'870',
+  unit:'cm',
+  ok:`🛰️ Super! 145 × 6 = 870 cm. Die Solar-Paneele passen perfekt! Die Raumstation funkelt jetzt in der Sonne!`,
+  points:20
+},
+
+// 10 – FINALE
+{
+  type:'number',
+  icon:'🌟',
+  title:'Station 10 – Das Sternentor öffnen!',
+  story:`<div class="speech-bubble"><div class="speaker">🤖 COSMO:</div>
+„WIR SIND DA! Das Sternentor! Um es zu öffnen, brauchen wir den letzten Code. Das ist deine allerletzte Aufgabe – du schaffst das!"
+</div>
+Für das Sternentor werden <strong>12 Energie-Pakete</strong> gebraucht. Jedes Paket wiegt <strong>250 g</strong>.<br><br>
+<strong>Wie viel wiegen alle Pakete zusammen in Gramm?</strong>`,
+  taskText:`<div class="visual-aid" style="font-size:13px; line-height:1.9; text-align:left;">
+  <strong style="color:var(--neon-green)">Dein Plan:</strong><br>
+  Schritt 1: Aufgabe aufschreiben: 12 × 250 = ?<br>
+  Schritt 2: Schriftlich multiplizieren oder aufteilen:<br>
+  &nbsp;&nbsp;&nbsp;10 × 250 = 2.500<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;2 × 250 = 500<br>
+  Schritt 3: Ergebnisse addieren: 2.500 + 500 = ?
+</div>`,
+  formula:`12 × 250 = ? g`,
+  hints:[
+    `Teile auf: 10 × 250 und 2 × 250. Dann addieren.`,
+    `10 × 250 = 2.500. Und 2 × 250 = 500. Jetzt: 2.500 + 500 = ?`,
+    `2.500 + 500 = 3.000. Die Antwort ist 3.000 g.`
+  ],
+  answer:'3000',
+  unit:'g',
+  ok:`🌟🚀🌟 STERNENTOR GEÖFFNET! 12 × 250 = 3.000 g! Du hast die Galaxie gerettet! COSMO weint vor Freude! Du bist ein echter Mathe-Astronaut!`,
+  points:25,
+  isFinal:true
+}
+
+];
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+function updateEnergy() {
+  const pct = Math.round((done.length / (CHS.length - 1)) * 100);
+  document.getElementById('energyBar').style.width = pct + '%';
+  document.getElementById('scoreDisp').textContent = score;
+}
+
+function buildNav() {
+  const nav = document.getElementById('chapterNav');
+  nav.innerHTML = '';
+  CHS.forEach((ch, i) => {
+    if (i === 0) return;
+    const d = document.createElement('div');
+    d.className = 'cdot';
+    if (done.includes(i)) d.classList.add('done');
+    else if (i === cur) d.classList.add('active');
+    else if (unlocked.includes(i)) d.classList.add('unlocked');
+    d.textContent = done.includes(i) ? '✓' : i;
+    d.title = ch.title;
+    if (unlocked.includes(i) || done.includes(i)) d.onclick = () => goCh(i);
+    nav.appendChild(d);
+  });
+}
+
+function goCh(i) { cur = i; renderCh(); }
+
+function tryCount(i) { return tries[i] || 0; }
+function incTry(i) { tries[i] = (tries[i] || 0) + 1; }
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function renderCh() {
+  const ch = CHS[cur];
+  const card = document.getElementById('storyCard');
+  const isDone = done.includes(cur);
+  let html = `<div class="chapter-badge">📡 ${ch.title}</div>`;
+
+  // Story
+  html += `<div class="story-text">${ch.story}</div>`;
+
+  if (ch.type === 'intro') {
+    html += `<button class="launch-btn" onclick="completeIntro()">🚀 MISSION STARTEN!</button>`;
+
+  } else if (ch.type === 'number') {
+    html += buildNumberTask(ch, isDone);
+
+  } else if (ch.type === 'choice') {
+    html += buildChoiceTask(ch, isDone);
+  }
+
+  card.innerHTML = html;
+
+  // Restore done state
+  if (isDone) {
+    const inp = document.getElementById('answerInput');
+    if (inp) { inp.classList.add('ok'); inp.value = ch.answer + (ch.unit ? '' : ''); inp.disabled = true; }
+    const fb = document.getElementById('feedback');
+    if (fb) { fb.className = 'feedback-box ok'; fb.innerHTML = ch.ok; }
+    const btn = document.getElementById('checkBtn');
+    if (btn) btn.disabled = true;
+    highlightHint(cur, Math.min(tryCount(cur), (ch.hints||[]).length - 1));
+  }
+
+  // Nav
+  document.getElementById('prevBtn').disabled = cur <= 0;
+  document.getElementById('nextBtn').disabled = !isDone;
+  buildNav();
+  updateEnergy();
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function buildNumberTask(ch, isDone) {
+  let h = `<div class="task-block">
+    <div class="task-header">🔭 AUFGABE</div>
+    <div class="task-text">${ch.taskText}</div>
+    <div class="task-formula">${ch.formula}</div>`;
+
+  // Hints
+  if (ch.hints && ch.hints.length) {
+    h += `<button class="hint-btn" onclick="showNextHint(${cur})" id="hintBtn-${cur}">
+      💡 Cosmo, hilf mir! (Tipp anzeigen)
+    </button>`;
+    ch.hints.forEach((hint, i) => {
+      h += `<div class="step-helper" id="hint-${cur}-${i}">
+        <div class="step-helper-title">🤖 COSMO sagt (Tipp ${i+1}/${ch.hints.length}):</div>
+        <p style="font-size:14px; line-height:1.7;">${hint}</p>
+      </div>`;
+    });
+  }
+
+  // Tries dots
+  h += `<div class="tries" id="tries-${cur}"></div>`;
+
+  h += `<div class="answer-row">
+    <input type="text" class="answer-input" id="answerInput" placeholder="?"
+      onkeydown="if(event.key==='Enter') doCheck()"
+      ${isDone ? 'disabled value="'+ch.answer+'"' : ''}>
+    ${ch.unit ? `<span class="unit-label">${ch.unit}</span>` : ''}
+    <button class="check-btn" id="checkBtn" onclick="doCheck()" ${isDone?'disabled':''}>✓ Prüfen</button>
+  </div>
+  <div class="feedback-box" id="feedback"></div>
+  </div>`;
+  return h;
+}
+
+function buildChoiceTask(ch, isDone) {
+  let h = `<div class="task-block">
+    <div class="task-header">🔭 AUFGABE</div>
+    <div class="task-text">${ch.taskText}</div>
+    <div class="choices-grid" id="choicesGrid">`;
+  ch.choices.forEach((c, i) => {
+    let cls = '';
+    if (isDone && i === ch.correct) cls = 'c-ok';
+    h += `<button class="choice-btn ${cls}" id="cb-${i}" onclick="pickChoice(${i})" ${isDone?'disabled':''}>${c}</button>`;
+  });
+  h += `</div>
+    <div class="feedback-box" id="feedback">
+      ${isDone ? `<div class="feedback-box ok" style="display:block">${ch.ok}</div>` : ''}
+    </div>
+  </div>`;
+  return h;
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+function completeIntro() {
+  markDone(0);
+}
+
+function showNextHint(i) {
+  const ch = CHS[i];
+  const shown = tryCount(i);
+  if (shown < ch.hints.length) {
+    document.getElementById(`hint-${i}-${shown}`).classList.add('show');
+    tries[i] = shown + 1;
+    if (shown + 1 >= ch.hints.length) {
+      const btn = document.getElementById(`hintBtn-${i}`);
+      if (btn) { btn.textContent = '🤖 Alle Tipps gezeigt'; btn.disabled = true; }
+    }
+  }
+}
+
+function highlightHint(i, upTo) {
+  for (let j = 0; j <= upTo; j++) {
+    const el = document.getElementById(`hint-${i}-${j}`);
+    if (el) el.classList.add('show');
+  }
+}
+
+function doCheck() {
+  const ch = CHS[cur];
+  if (done.includes(cur)) return;
+  const inp = document.getElementById('answerInput');
+  const fb  = document.getElementById('feedback');
+  if (!inp || !fb) return;
+
+  const val = inp.value.trim().replace(/\./g,'').replace(',','.');
+  const ans = ch.answer.replace(/\./g,'');
+
+  if (val === ans) {
+    inp.classList.add('ok');
+    fb.className = 'feedback-box ok';
+    fb.innerHTML = ch.ok;
+    score += ch.points;
+    markDone(cur);
+  } else {
+    incTry(cur);
+    inp.classList.add('err');
+    fb.className = 'feedback-box err';
+    const t = tryCount(cur);
+    fb.innerHTML = t === 1
+      ? `❌ Noch nicht ganz! Drück auf „Cosmo hilf mir!" für einen Tipp.`
+      : `❌ Versuche es nochmal! Schau dir den Tipp an – du schaffst das! 💪`;
+    updateTriesDots(cur);
+    setTimeout(() => inp.classList.remove('err'), 500);
+    // auto-show next hint after 2 wrong tries
+    if (t >= 2) showNextHint(cur);
+  }
+}
+
+function updateTriesDots(i) {
+  const el = document.getElementById(`tries-${i}`);
+  if (!el) return;
+  const t = tryCount(i);
+  let html = 'Versuche: ';
+  for (let j = 0; j < 3; j++) {
+    html += `<span class="try-dot ${j < t ? 'used':''}"></span>`;
+  }
+  el.innerHTML = html;
+}
+
+function pickChoice(idx) {
+  const ch = CHS[cur];
+  if (done.includes(cur)) return;
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  if (idx === ch.correct) {
+    document.getElementById(`cb-${idx}`).classList.add('c-ok');
+    fb.className = 'feedback-box ok';
+    fb.innerHTML = ch.ok;
+    score += ch.points;
+    markDone(cur);
+  } else {
+    incTry(cur);
+    document.getElementById(`cb-${idx}`).classList.add('c-err');
+    document.getElementById(`cb-${ch.correct}`).classList.add('reveal');
+    fb.className = 'feedback-box err';
+    fb.innerHTML = `❌ Nicht ganz – aber schau mal: ${ch.err || 'Schau dir die richtige Antwort (grün) an!'}`;
+    setTimeout(() => markDone(cur), 2000);
+  }
+}
+
+function markDone(i) {
+  if (!done.includes(i)) done.push(i);
+  const next = i + 1;
+  if (next < CHS.length && !unlocked.includes(next)) unlocked.push(next);
+  document.getElementById('nextBtn').disabled = false;
+  buildNav(); updateEnergy();
+  if (CHS[i].isFinal) setTimeout(showCompletion, 1800);
+}
+
+function nextCh() {
+  if (cur < CHS.length - 1) { cur++; if (!unlocked.includes(cur)) unlocked.push(cur); renderCh(); }
+}
+function prevCh() {
+  if (cur > 0) { cur--; renderCh(); }
+}
+
+function showCompletion() {
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('completion').classList.add('show');
+}
+
+function restart() {
+  score = 0; cur = 0; unlocked = [0]; done = []; tries = {};
+  document.getElementById('completion').classList.remove('show');
+  renderCh();
+}
+
+// ── INIT
+renderCh();
+</script>
+</body>
+</html>
